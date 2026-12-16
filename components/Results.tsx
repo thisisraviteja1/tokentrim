@@ -41,18 +41,18 @@ export default function Results({ report }: { report: Report }) {
   }
 
   return (
-    <section aria-label="Your savings report" className="mt-10">
+    <section aria-label="Your savings report" className="mt-10" aria-live="polite">
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200">
-          <p className="text-xs font-semibold uppercase tracking-wide text-stone-500">You spend today</p>
-          <p className="mt-1 text-3xl font-extrabold">{fmtUSD(report.currentMonthlyCost)}<span className="text-sm font-medium text-stone-500">/mo</span></p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-stone-600">You spend today</p>
+          <p className="mt-1 text-3xl font-extrabold">{fmtUSD(report.currentMonthlyCost)}<span className="text-sm font-medium text-stone-600">/mo</span></p>
         </div>
         <div className="rounded-2xl bg-emerald-700 p-5 text-white shadow-sm">
           <p className="text-xs font-semibold uppercase tracking-wide text-emerald-100">Optimised</p>
           <p className="mt-1 text-3xl font-extrabold">{fmtUSD(report.optimisedMonthlyCost)}<span className="text-sm font-medium text-emerald-100">/mo</span></p>
         </div>
         <div className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200">
-          <p className="text-xs font-semibold uppercase tracking-wide text-stone-500">Annual savings</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-stone-600">Annual savings</p>
           <p className="mt-1 text-3xl font-extrabold text-emerald-700">{fmtUSD(report.annualSavings)}</p>
         </div>
       </div>
@@ -82,7 +82,7 @@ export default function Results({ report }: { report: Report }) {
             <span className="w-24 text-right font-semibold">{fmtUSD(report.levers[key])}/mo</span>
           </div>
         ))}
-        <p className="text-xs text-stone-500">Levers are applied in order — downgrade, routing, caching, batch — each on the bill that remains, so nothing is counted twice. Meterline&apos;s extra 20% committed-capacity discount ({fmtUSD(report.levers.committedCapacity)}/mo) is excluded from the headline.</p>
+        <p className="text-xs text-stone-600">Levers are applied in order — downgrade, routing, caching, batch — each on the bill that remains, so nothing is counted twice. Meterline&apos;s extra 20% committed-capacity discount ({fmtUSD(report.levers.committedCapacity)}/mo) is excluded from the headline.</p>
       </div>
 
       <h2 className="mt-8 text-lg font-bold">Per workload line</h2>
@@ -95,7 +95,8 @@ export default function Results({ report }: { report: Report }) {
             </p>
             <p className="mt-1 text-sm">{r.reason}</p>
             <table className="mt-3 w-full text-left text-sm">
-              <thead><tr className="text-xs uppercase text-stone-500"><th className="py-1">Option</th><th>Tier</th><th>Cost/mo</th><th>Trade-off</th></tr></thead>
+              <caption className="sr-only">Top 3 model options for {r.line.label}, cheapest first, with monthly cost and trade-off</caption>
+              <thead><tr className="text-xs uppercase text-stone-600"><th scope="col" className="py-1">Option</th><th scope="col">Tier</th><th scope="col">Cost/mo</th><th scope="col">Trade-off</th></tr></thead>
               <tbody>
                 {r.topOptions.map((o) => (
                   <tr key={o.model.id} className="border-t border-stone-100">
@@ -113,19 +114,19 @@ export default function Results({ report }: { report: Report }) {
           <h3 className="font-bold">{report.verdict === "already-efficient" ? "Price-drop alerts for your stack" : "Save this report"}</h3>
           <p className="mt-1 text-sm text-stone-600">We email you the report link. No spam, no login.</p>
           <label className="mt-3" htmlFor="lead-email">Email</label>
-          <input id="lead-email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@company.com" />
+          <input id="lead-email" name="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@company.com" />
           <label className="mt-3" htmlFor="lead-company">Company (optional)</label>
-          <input id="lead-company" value={company} onChange={(e) => setCompany(e.target.value)} />
-          <button className="mt-4 w-full rounded-lg bg-emerald-700 px-4 py-2 font-semibold text-white disabled:opacity-50" disabled={leadState === "sending" || leadState === "saved"}>
+          <input id="lead-company" name="company" autoComplete="organization" value={company} onChange={(e) => setCompany(e.target.value)} />
+          <button type="submit" className="mt-4 w-full rounded-lg bg-emerald-700 px-4 py-2 font-semibold text-white disabled:opacity-50" disabled={leadState === "sending" || leadState === "saved"}>
             {leadState === "saved" ? "Saved — check your inbox" : leadState === "sending" ? "Saving…" : "Email me this report"}
           </button>
-          {leadState === "error" && <p className="mt-2 text-sm text-red-700">Couldn&apos;t save just now — copy the share link instead.</p>}
+          {leadState === "error" && <p className="mt-2 text-sm text-red-700" role="alert">Couldn&apos;t save just now — copy the share link instead.</p>}
         </form>
         <div className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200">
           <h3 className="font-bold">Share this report</h3>
           <p className="mt-1 text-sm text-stone-600">Public link with a rich preview. Your email and company are never in it.</p>
           <input readOnly value={shareUrl} aria-label="Shareable report URL" className="mt-3" onFocus={(e) => e.target.select()} />
-          <button className="mt-4 w-full rounded-lg bg-stone-900 px-4 py-2 font-semibold text-white" onClick={async () => { await navigator.clipboard.writeText(shareUrl); setCopied(true); }}>
+          <button type="button" className="mt-4 w-full rounded-lg bg-stone-900 px-4 py-2 font-semibold text-white" onClick={async () => { await navigator.clipboard.writeText(shareUrl); setCopied(true); }}>
             {copied ? "Copied" : "Copy link"}
           </button>
         </div>

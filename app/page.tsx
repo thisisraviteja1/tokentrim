@@ -64,7 +64,7 @@ export default function Home() {
 
   const num = (v: string) => Math.max(0, Number(v.replace(/[^0-9.]/g, "")) || 0);
   const badge = (lineId: string, field: string) =>
-    inferred[lineId]?.includes(field) ? <span className="ml-1 rounded bg-amber-100 px-1 text-[10px] font-bold text-amber-800">AI guess</span> : null;
+    inferred[lineId]?.includes(field) ? <span className="ml-1 rounded bg-amber-100 px-1 text-xs font-bold text-amber-800">AI guess</span> : null;
 
   return (
     <>
@@ -80,10 +80,12 @@ export default function Home() {
         <label htmlFor="description">Describe your workload in plain English</label>
         <textarea
           id="description" rows={3} maxLength={2000} value={description}
+          aria-describedby="description-hint"
           onChange={(e) => setDescription(e.target.value)}
           placeholder="We run a support bot on a GPT-4-class model, about 40k chats a month with a long system prompt, and a nightly job that tags 200k tickets."
         />
-        <button onClick={runIntake} disabled={intakeState === "loading" || description.trim().length < 10}
+        <p id="description-hint" className="mt-1 text-xs text-stone-600">{description.length}/2000 characters. AI fills the form below; you review every guess before calculating.</p>
+        <button type="button" onClick={runIntake} disabled={intakeState === "loading" || description.trim().length < 10}
           className="mt-3 rounded-lg bg-stone-900 px-4 py-2 font-semibold text-white disabled:opacity-50">
           {intakeState === "loading" ? "Reading…" : "Fill the form for me"}
         </button>
@@ -123,17 +125,17 @@ export default function Home() {
                 <input id={`${line.id}-batch`} inputMode="numeric" value={Math.round(line.batchableShare * 100)} onChange={(e) => update(line.id, { batchableShare: Math.min(100, num(e.target.value)) / 100 })} /></div>
             </div>
             {lines.length > 1 && (
-              <button className="mt-3 text-sm font-medium text-red-700" onClick={() => setLines((ls) => ls.filter((l) => l.id !== line.id))}>
+              <button type="button" className="mt-3 rounded-lg px-3 py-2 text-sm font-medium text-red-700 ring-1 ring-red-200" onClick={() => setLines((ls) => ls.filter((l) => l.id !== line.id))}>
                 Remove this line
               </button>
             )}
           </fieldset>
         ))}
         <div className="flex flex-wrap gap-3">
-          <button className="rounded-lg bg-white px-4 py-2 font-semibold ring-1 ring-stone-300" onClick={() => setLines((ls) => [...ls, blankLine(ls.length)])}>
+          <button type="button" className="rounded-lg bg-white px-4 py-2 font-semibold ring-1 ring-stone-300" onClick={() => setLines((ls) => [...ls, blankLine(ls.length)])}>
             + Add another workload line
           </button>
-          <button className="rounded-lg bg-emerald-700 px-6 py-2 font-bold text-white" onClick={() => setShowResults(true)}>
+          <button type="button" className="rounded-lg bg-emerald-700 px-6 py-2 font-bold text-white" onClick={() => setShowResults(true)}>
             Calculate my savings
           </button>
         </div>
