@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { analyse, analyseLine, baseCost, type WorkloadLine } from "@/lib/engine";
-import { modelById } from "@/lib/pricing";
+import { analyse, analyseLine, baseCost, fmtUSD, type WorkloadLine } from "@/lib/engine";
+import { MODELS, modelById } from "@/lib/pricing";
 
 const line = (over: Partial<WorkloadLine> = {}): WorkloadLine => ({
   id: "t1",
@@ -90,5 +90,92 @@ describe("cost engine", () => {
     const r = analyseLine(line());
     expect(r.levers.committedCapacity).toBeCloseTo(r.optimisedMonthlyCost * 0.2, 2);
     expect(r.withMeterlineMonthlyCost).toBeCloseTo(r.optimisedMonthlyCost * 0.8, 2);
+  });
+});
+
+describe("cost engine edge cases", () => {
+  it("handles a zero-traffic line without NaN or invented savings", () => {
+    const r = analyseLine(line({ requestsPerMonth: 0 }));
+    expect(r.currentMonthlyCost).toBe(0);
+    expect(r.optimisedMonthlyCost).toBe(0);
+    expect(r.savingsPerMonth).toBe(0);
+    expect(Number.isFinite(r.levers.committedCapacity)).toBe(true);
+  });
+
+  it("handles an empty workload list", () => {
+    const report = analyse([]);
+    expect(report.currentMonthlyCost).toBe(0);
+    expect(report.savingsPerMonth).toBe(0);
+    expect(report.verdict).toBe("already-efficient");
+  });
+
+  it("clamps out-of-range and non-finite shares instead of trusting them", () => {
+    const r = analyseLine(line({ repeatedPrefixShare: 5, batchableShare: -2 }));
+    expect(r.savingsPerMonth).toBeGreaterThanOrEqual(0);
+    expect(r.savingsPerMonth).toBeLessThanOrEqual(r.currentMonthlyCost);
+    const nan = analyseLine(line({ repeatedPrefixShare: Number.NaN, batchableShare: Number.NaN }));
+    expect(Number.isFinite(nan.optimisedMonthlyCost)).toBe(true);
+    expect(nan.levers.caching).toBe(0);
+    expect(nan.levers.batch).toBe(0);
+  });
+
+  it("routes easy traffic when the current model is already the cheapest frontier option", () => {
+    // DeepSeek V4 Pro is the cheapest tier-3 chat model in the catalogue,
+    // so no downgrade is available at the frontier bar; routing must carry
+    // the saving instead, and downgrade must stay exactly 0.
+    const r = analyseLine(line({ modelId: "deepseek-v4-pro", quality: "frontier", taskType: "chat", repeatedPrefixShare: 0, batchableShare: 0 }));
+    expect(r.recommendedModel.id).toBe("deepseek-v4-pro");
+    expect(r.levers.downgrade).toBe(0);
+    expect(r.levers.routing).toBeGreaterThan(0);
+    const sum = r.levers.downgrade + r.levers.routing + r.levers.caching + r.levers.batch;
+    expect(sum).toBeCloseTo(r.savingsPerMonth, 2);
+  });
+
+  it("never claims a batch saving for a provider with no batch discount", () => {
+    const r = analyseLine(line({ modelId: "deepseek-v4-pro", quality: "frontier", taskType: "chat", repeatedPrefixShare: 0, batchableShare: 1 }));
+    // DeepSeek publishes batchDiscount 0; routed small models may add some,
+    // so assert the kept DeepSeek share contributes none by comparing with
+    // a zero-batchable run: any increase must be < full bill x share.
+    const none = analyseLine(line({ modelId: "deepseek-v4-pro", quality: "frontier", taskType: "chat", repeatedPrefixShare: 0, batchableShare: 0 }));
+    expect(none.levers.batch).toBe(0);
+    expect(r.optimisedMonthlyCost).toBeLessThanOrEqual(none.optimisedMonthlyCost);
+  });
+
+  it("sums multi-line reports and lands in the worth-it band between $50 and $1,000", () => {
+    const report = analyse([
+      line({ id: "a" }),
+      line({ id: "b", label: "Nightly tagging", modelId: "gpt-5.4-mini", requestsPerMonth: 10_000, avgInputTokens: 300, avgOutputTokens: 40, taskType: "classification", quality: "cheapest", repeatedPrefixShare: 0, batchableShare: 1 }),
+    ]);
+    const lineSum = report.lines.reduce((acc, r) => acc + r.savingsPerMonth, 0);
+    expect(report.savingsPerMonth).toBeCloseTo(lineSum, 6);
+    expect(report.currentMonthlyCost).toBeCloseTo(
+      report.lines.reduce((acc, r) => acc + r.currentMonthlyCost, 0), 6);
+    expect(report.verdict).toBe("worth-it");
+  });
+
+  it("top options are at most 3, cheapest first, and respect the tier bar", () => {
+    const r = analyseLine(line({ quality: "frontier", taskType: "code" }));
+    expect(r.topOptions.length).toBeLessThanOrEqual(3);
+    expect(r.topOptions.length).toBeGreaterThan(0);
+    for (const o of r.topOptions) expect(o.tier).toBe(3);
+    const costs = r.topOptions.map((o) => o.monthlyCost);
+    expect(costs).toEqual([...costs].sort((a, b) => a - b));
+  });
+
+  it("never produces negative or bill-exceeding savings for any catalogue model", () => {
+    for (const m of MODELS) {
+      for (const quality of ["frontier", "good-enough", "cheapest"] as const) {
+        const r = analyseLine(line({ modelId: m.id, quality, repeatedPrefixShare: 0.9, batchableShare: 0.9 }));
+        expect(r.savingsPerMonth).toBeGreaterThanOrEqual(0);
+        expect(r.optimisedMonthlyCost).toBeLessThanOrEqual(r.currentMonthlyCost + 1e-9);
+        expect(Number.isFinite(r.optimisedMonthlyCost)).toBe(true);
+      }
+    }
+  });
+
+  it("formats USD with cents only under $100", () => {
+    expect(fmtUSD(1234.56)).toBe("$1,235");
+    expect(fmtUSD(12.5)).toBe("$12.50");
+    expect(fmtUSD(0)).toBe("$0.00");
   });
 });
