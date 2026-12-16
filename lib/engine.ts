@@ -148,7 +148,10 @@ export function analyseLine(line: WorkloadLine): LineResult {
   const currentModel = modelById(line.modelId);
   const currentMonthlyCost = baseCost(line, currentModel);
   const options = rankedOptions(line);
-  const cheapest = options[0];
+  // Defensive: an unrecognised task/quality pair (e.g. from a hand-crafted
+  // report link) yields no options; fall back to the current model rather
+  // than crashing the report page.
+  const cheapest = options[0] ?? currentModel;
   const downgradeTaken = cheapest.id !== currentModel.id && baseCost(line, cheapest) < currentMonthlyCost;
 
   let recommendedModel = currentModel;
