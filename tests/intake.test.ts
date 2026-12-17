@@ -35,4 +35,28 @@ describe("intake schema validation", () => {
     expect(extractJson("Sure! " + JSON.stringify(valid) + " hope that helps")).toEqual(valid);
     expect(extractJson("I cannot help with that.")).toBeNull();
   });
+
+  it("rounds float volumes from weekly/yearly conversions instead of rejecting", () => {
+    // "10k code completions a week" -> 10000 x 4.33; "2.4M a year" -> /12.
+    const weekly = parseIntake({
+      lines: [{ ...valid.lines[0], requestsPerMonth: 43_300.4, avgInputTokens: 2_999.6 }],
+    });
+    expect(weekly?.lines[0].requestsPerMonth).toBe(43_300);
+    expect(weekly?.lines[0].avgInputTokens).toBe(3_000);
+    // Rounding must not smuggle out-of-range values past the checks.
+    expect(parseIntake({ lines: [{ ...valid.lines[0], requestsPerMonth: 0.4 }] })).toBeNull();
+    expect(parseIntake({ lines: [{ ...valid.lines[0], avgOutputTokens: -3 }] })).toBeNull();
+  });
+
+  it("drops unknown inferred-field names and dedupes instead of rejecting", () => {
+    const parsed = parseIntake({
+      lines: [
+        {
+          ...valid.lines[0],
+          inferredFields: ["avgInputTokens", "avgInputTokens", "monthlyCost", "__proto__"],
+        },
+      ],
+    });
+    expect(parsed?.lines[0].inferredFields).toEqual(["avgInputTokens"]);
+  });
 });

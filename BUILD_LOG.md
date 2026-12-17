@@ -66,3 +66,26 @@ send today.
 **Tomorrow:** Push to GitHub, deploy to Vercel, wire keys, smoke-test
 intake + lead email end to end, run Lighthouse on the live URL, send
 the first outreach messages.
+
+## Day 3 — 2026-12-17
+**Hours worked:** TODO — set to real hours before submitting
+**Shipped today:** Intake robustness fix. Reviewing the Day 3 test
+pack's volume cases ("10k a week", "2.4M a year") against the schema
+showed a real failure shape: the prompt converts volumes to per-month
+(x4.33, /12), so the LLM legitimately returns floats — and the strict
+`z.number().int()` schema rejected the whole extraction, dumping the
+user into the manual form. Integer fields now round first and
+range-check after rounding, so converted volumes survive while
+out-of-range values (0.4 requests, negative tokens) still fail.
+`inferredFields` is now filtered to the nine real field names and
+deduped, instead of accepting arbitrary strings the UI would try to
+badge. Test suite 27 → 29, typecheck/lint/build clean.
+**Learned:** Validation strictness has a direction: reject what is
+dangerous (hallucinated models, out-of-range shares), normalise what
+is merely untidy (float volumes, duplicate guess badges).
+**Stuck on:** Deploy + keys (Gemini/Supabase/Resend) and the live
+intake test-pack run still need my accounts; customer conversations
+still to start — outreach pack is ready.
+**Tomorrow:** Deploy to Vercel with keys, run the six intake test
+inputs live and record real breakage in PROMPTS.md, Lighthouse on the
+live URL, send outreach batch 1.

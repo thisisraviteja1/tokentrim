@@ -10,18 +10,55 @@ import type { WorkloadLine } from "./engine";
 
 const modelIds = MODELS.map((m) => m.id) as [string, ...string[]];
 
+/**
+ * LLMs return floats for converted volumes ("10k a week" x 4.33,
+ * "2.4M a year" / 12), so a strict int schema rejected otherwise-good
+ * extractions and dumped the user into the manual form. Round first,
+ * then range-check the rounded value.
+ */
+const roundedInt = (min: number, max: number) =>
+  z
+    .number()
+    .transform((n) => Math.round(n))
+    .pipe(z.number().int().min(min).max(max));
+
+/** Only these names can be badged as "AI guess" in the UI. */
+const INFERRED_FIELD_NAMES = [
+  "label",
+  "modelId",
+  "requestsPerMonth",
+  "avgInputTokens",
+  "avgOutputTokens",
+  "taskType",
+  "quality",
+  "repeatedPrefixShare",
+  "batchableShare",
+] as const;
+
 export const intakeLineSchema = z.object({
   label: z.string().min(1).max(80),
   modelId: z.enum(modelIds),
-  requestsPerMonth: z.number().int().min(1).max(1_000_000_000),
-  avgInputTokens: z.number().int().min(1).max(2_000_000),
-  avgOutputTokens: z.number().int().min(0).max(2_000_000),
+  requestsPerMonth: roundedInt(1, 1_000_000_000),
+  avgInputTokens: roundedInt(1, 2_000_000),
+  avgOutputTokens: roundedInt(0, 2_000_000),
   taskType: z.enum(["chat", "classification", "summarisation", "code", "rag", "agentic"]),
   quality: z.enum(["frontier", "good-enough", "cheapest"]),
   repeatedPrefixShare: z.number().min(0).max(1),
   batchableShare: z.number().min(0).max(1),
-  /** Field names the model guessed rather than read from the text. */
-  inferredFields: z.array(z.string()).max(10).default([]),
+  /**
+   * Field names the model guessed rather than read from the text.
+   * Unknown names are dropped (not a reason to reject the whole
+   * extraction) and duplicates are removed.
+   */
+  inferredFields: z
+    .array(z.string())
+    .max(20)
+    .default([])
+    .transform((fields) =>
+      [...new Set(fields)].filter((f): f is (typeof INFERRED_FIELD_NAMES)[number] =>
+        (INFERRED_FIELD_NAMES as readonly string[]).includes(f),
+      ),
+    ),
 });
 
 export const intakeSchema = z.object({
