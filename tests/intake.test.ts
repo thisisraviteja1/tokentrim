@@ -48,6 +48,20 @@ describe("intake schema validation", () => {
     expect(parseIntake({ lines: [{ ...valid.lines[0], avgOutputTokens: -3 }] })).toBeNull();
   });
 
+  it("finds JSON after prose braces and ignores braces inside strings", () => {
+    // Chatty models write prose with braces before the JSON; slicing
+    // first-"{" to last-"}" used to grab the prose and fail.
+    expect(extractJson("Use {curly} braces like this: " + JSON.stringify(valid))).toEqual(valid);
+    const braced = { lines: [{ ...valid.lines[0], label: "Bot {v2}" }] };
+    expect(extractJson("Here you go: " + JSON.stringify(braced) + " done")).toEqual(braced);
+  });
+
+  it("trims padded labels and rejects whitespace-only labels", () => {
+    const padded = parseIntake({ lines: [{ ...valid.lines[0], label: "  Support\n  bot  " }] });
+    expect(padded?.lines[0].label).toBe("Support bot");
+    expect(parseIntake({ lines: [{ ...valid.lines[0], label: "   " }] })).toBeNull();
+  });
+
   it("drops unknown inferred-field names and dedupes instead of rejecting", () => {
     const parsed = parseIntake({
       lines: [

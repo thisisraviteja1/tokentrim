@@ -89,3 +89,24 @@ still to start — outreach pack is ready.
 **Tomorrow:** Deploy to Vercel with keys, run the six intake test
 inputs live and record real breakage in PROMPTS.md, Lighthouse on the
 live URL, send outreach batch 1.
+
+## Day 4 — 2026-12-18
+**Hours worked:** TODO — set to real hours before submitting
+**Shipped today:** Intake hardening for chatty LLM output. The JSON
+extractor sliced from the first "{" to the last "}", so prose with
+braces before the JSON ("use {curly} braces…") made the whole
+extraction fail. It now scans for balanced {...} candidates
+(string-aware, so braces inside JSON strings don't count) and returns
+the first that parses. Labels are trimmed and whitespace-collapsed
+before the length check, so padded labels render cleanly and a
+whitespace-only label is rejected. Test suite 29 → 31, typecheck,
+lint and production build clean.
+**Learned:** "Return ONLY JSON" is a request, not a guarantee — the
+parser has to survive prose around the JSON, including prose that
+itself contains braces.
+**Stuck on:** Deploy + keys (Gemini/Supabase/Resend) still need my
+accounts; customer conversations still to start — outreach pack is
+ready.
+**Tomorrow:** Deploy to Vercel with keys, run the six intake test
+inputs live and record real breakage in PROMPTS.md, Lighthouse on the
+live URL, send outreach batch 1.

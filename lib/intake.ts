@@ -36,7 +36,12 @@ const INFERRED_FIELD_NAMES = [
 ] as const;
 
 export const intakeLineSchema = z.object({
-  label: z.string().min(1).max(80),
+  // LLMs pad labels with spaces/newlines; normalise first so a
+  // whitespace-only label fails and real labels render cleanly.
+  label: z
+    .string()
+    .transform((s) => s.trim().replace(/\s+/g, " "))
+    .pipe(z.string().min(1).max(80)),
   modelId: z.enum(modelIds),
   requestsPerMonth: roundedInt(1, 1_000_000_000),
   avgInputTokens: roundedInt(1, 2_000_000),
@@ -72,15 +77,49 @@ export function parseIntake(raw: unknown): IntakeResult | null {
   return parsed.success ? parsed.data : null;
 }
 
-/** Extract the first JSON object from LLM text (models love code fences). */
+/**
+ * Extract the first JSON object from LLM text (models love code fences
+ * and chatty prose). Prose can contain braces ("use {curly} braces…"),
+ * so slicing first-"{" to last-"}" grabs prose and fails. Instead scan
+ * for balanced {...} candidates (string-aware, so braces inside JSON
+ * strings don't count) and return the first that actually parses.
+ */
 export function extractJson(text: string): unknown | null {
   const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/);
-  const candidate = fenced ? fenced[1] : text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1);
-  try {
-    return JSON.parse(candidate);
-  } catch {
-    return null;
+  if (fenced) {
+    try {
+      return JSON.parse(fenced[1]);
+    } catch {
+      // Fall through to the balanced scan on the full text.
+    }
   }
+  for (let start = text.indexOf("{"); start !== -1; start = text.indexOf("{", start + 1)) {
+    let depth = 0;
+    let inString = false;
+    let escaped = false;
+    for (let i = start; i < text.length; i++) {
+      const ch = text[i];
+      if (inString) {
+        if (escaped) escaped = false;
+        else if (ch === "\\") escaped = true;
+        else if (ch === '"') inString = false;
+        continue;
+      }
+      if (ch === '"') inString = true;
+      else if (ch === "{") depth++;
+      else if (ch === "}") {
+        depth--;
+        if (depth === 0) {
+          try {
+            return JSON.parse(text.slice(start, i + 1));
+          } catch {
+            break; // Balanced but not JSON — try the next "{".
+          }
+        }
+      }
+    }
+  }
+  return null;
 }
 
 export function toWorkloadLines(result: IntakeResult): (WorkloadLine & { inferredFields: string[] })[] {
