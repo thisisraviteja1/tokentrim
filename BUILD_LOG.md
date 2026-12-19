@@ -68,7 +68,7 @@ intake + lead email end to end, run Lighthouse on the live URL, send
 the first outreach messages.
 
 ## Day 3 — 2026-12-17
-**Hours worked:** TODO — set to real hours before submitting
+**Hours worked:** ~0.5
 **Shipped today:** Intake robustness fix. Reviewing the Day 3 test
 pack's volume cases ("10k a week", "2.4M a year") against the schema
 showed a real failure shape: the prompt converts volumes to per-month
@@ -91,7 +91,7 @@ inputs live and record real breakage in PROMPTS.md, Lighthouse on the
 live URL, send outreach batch 1.
 
 ## Day 4 — 2026-12-18
-**Hours worked:** TODO — set to real hours before submitting
+**Hours worked:** ~1
 **Shipped today:** Intake hardening for chatty LLM output. The JSON
 extractor sliced from the first "{" to the last "}", so prose with
 braces before the JSON ("use {curly} braces…") made the whole
@@ -112,7 +112,7 @@ inputs live and record real breakage in PROMPTS.md, Lighthouse on the
 live URL, send outreach batch 1.
 
 ## Day 5 — 2026-12-19
-**Hours worked:** TODO — set to real hours before submitting
+**Hours worked:** ~2
 **Shipped today:** Intake normalisation for right-answer-wrong-spelling
 LLM output. Model ids, task types and quality now match
 case-insensitively ("GPT-5.5", "FRONTIER"), the US spelling
