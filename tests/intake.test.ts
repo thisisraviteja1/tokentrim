@@ -25,7 +25,8 @@ describe("intake schema validation", () => {
 
   it("rejects hallucinated model ids and out-of-range shares", () => {
     expect(parseIntake({ lines: [{ ...valid.lines[0], modelId: "gpt-99-ultra" }] })).toBeNull();
-    expect(parseIntake({ lines: [{ ...valid.lines[0], repeatedPrefixShare: 1.7 }] })).toBeNull();
+    // Shares above 100 are neither fractions nor percents.
+    expect(parseIntake({ lines: [{ ...valid.lines[0], repeatedPrefixShare: 170 }] })).toBeNull();
     expect(parseIntake({ lines: [] })).toBeNull();
     expect(parseIntake("not an object")).toBeNull();
   });
@@ -60,6 +61,38 @@ describe("intake schema validation", () => {
     const padded = parseIntake({ lines: [{ ...valid.lines[0], label: "  Support\n  bot  " }] });
     expect(padded?.lines[0].label).toBe("Support bot");
     expect(parseIntake({ lines: [{ ...valid.lines[0], label: "   " }] })).toBeNull();
+  });
+
+  it("normalises enum casing and the US spelling instead of rejecting", () => {
+    // Models write "GPT-5.5", "summarization" and "FRONTIER" for the
+    // canonical ids; casing should not dump the user into the manual form.
+    const parsed = parseIntake({
+      lines: [
+        {
+          ...valid.lines[0],
+          modelId: "GPT-5.5",
+          taskType: "Summarization",
+          quality: "FRONTIER",
+        },
+      ],
+    });
+    expect(parsed?.lines[0].modelId).toBe("gpt-5.5");
+    expect(parsed?.lines[0].taskType).toBe("summarisation");
+    expect(parsed?.lines[0].quality).toBe("frontier");
+    // Normalisation must not rescue genuinely unknown values.
+    expect(parseIntake({ lines: [{ ...valid.lines[0], taskType: "translation" }] })).toBeNull();
+  });
+
+  it("reads percent-style shares as percents", () => {
+    // "60% repeated prefix" comes back as 60, not 0.6.
+    const parsed = parseIntake({
+      lines: [{ ...valid.lines[0], repeatedPrefixShare: 60, batchableShare: 25 }],
+    });
+    expect(parsed?.lines[0].repeatedPrefixShare).toBe(0.6);
+    expect(parsed?.lines[0].batchableShare).toBe(0.25);
+    // A plain fraction still passes through untouched.
+    const fraction = parseIntake({ lines: [{ ...valid.lines[0], repeatedPrefixShare: 0.6 }] });
+    expect(fraction?.lines[0].repeatedPrefixShare).toBe(0.6);
   });
 
   it("drops unknown inferred-field names and dedupes instead of rejecting", () => {

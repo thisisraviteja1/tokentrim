@@ -35,6 +35,44 @@ const INFERRED_FIELD_NAMES = [
   "batchableShare",
 ] as const;
 
+/**
+ * LLMs spell the right answer the wrong way: "GPT-5.5" for gpt-5.5,
+ * "summarization" for summarisation, "FRONTIER" for frontier. A strict
+ * enum rejects the whole extraction over casing, so normalise case (and
+ * the one US spelling) first, then validate against the real enum.
+ */
+const modelIdSchema = z
+  .string()
+  .transform((s) => {
+    const hit = MODELS.find((m) => m.id.toLowerCase() === s.trim().toLowerCase());
+    return hit ? hit.id : s;
+  })
+  .pipe(z.enum(modelIds));
+
+const TASK_TYPES = ["chat", "classification", "summarisation", "code", "rag", "agentic"] as const;
+const taskTypeSchema = z
+  .string()
+  .transform((s) => {
+    const v = s.trim().toLowerCase();
+    return v === "summarization" ? "summarisation" : v;
+  })
+  .pipe(z.enum(TASK_TYPES));
+
+const qualitySchema = z
+  .string()
+  .transform((s) => s.trim().toLowerCase())
+  .pipe(z.enum(["frontier", "good-enough", "cheapest"]));
+
+/**
+ * Shares come back as percents ("60" for 0.6) often enough that a strict
+ * 0..1 check dumps good extractions into the manual form. Values in
+ * (1, 100] are read as percents; anything above 100 still fails.
+ */
+const shareSchema = z
+  .number()
+  .transform((n) => (n > 1 && n <= 100 ? n / 100 : n))
+  .pipe(z.number().min(0).max(1));
+
 export const intakeLineSchema = z.object({
   // LLMs pad labels with spaces/newlines; normalise first so a
   // whitespace-only label fails and real labels render cleanly.
@@ -42,14 +80,14 @@ export const intakeLineSchema = z.object({
     .string()
     .transform((s) => s.trim().replace(/\s+/g, " "))
     .pipe(z.string().min(1).max(80)),
-  modelId: z.enum(modelIds),
+  modelId: modelIdSchema,
   requestsPerMonth: roundedInt(1, 1_000_000_000),
   avgInputTokens: roundedInt(1, 2_000_000),
   avgOutputTokens: roundedInt(0, 2_000_000),
-  taskType: z.enum(["chat", "classification", "summarisation", "code", "rag", "agentic"]),
-  quality: z.enum(["frontier", "good-enough", "cheapest"]),
-  repeatedPrefixShare: z.number().min(0).max(1),
-  batchableShare: z.number().min(0).max(1),
+  taskType: taskTypeSchema,
+  quality: qualitySchema,
+  repeatedPrefixShare: shareSchema,
+  batchableShare: shareSchema,
   /**
    * Field names the model guessed rather than read from the text.
    * Unknown names are dropped (not a reason to reject the whole

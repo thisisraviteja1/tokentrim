@@ -110,3 +110,23 @@ ready.
 **Tomorrow:** Deploy to Vercel with keys, run the six intake test
 inputs live and record real breakage in PROMPTS.md, Lighthouse on the
 live URL, send outreach batch 1.
+
+## Day 5 — 2026-12-19
+**Hours worked:** TODO — set to real hours before submitting
+**Shipped today:** Intake normalisation for right-answer-wrong-spelling
+LLM output. Model ids, task types and quality now match
+case-insensitively ("GPT-5.5", "FRONTIER"), the US spelling
+"summarization" maps to "summarisation", and percent-style shares
+(60 for 0.6) are read as percents — a share above 1 can only be a
+percent or nonsense, and nonsense above 100 still fails validation.
+Unknown models and task types are still rejected. Test suite
+31 → 33, typecheck, lint and production build clean.
+**Learned:** Strict enums punish casing, not wrongness. Normalise
+the spelling, then validate the meaning — same rule as Day 3's
+rounding and Day 4's label trim.
+**Stuck on:** Deploy + keys (Gemini/Supabase/Resend) still need my
+accounts; customer conversations still to start — outreach pack is
+ready.
+**Tomorrow:** Deploy to Vercel with keys, run the six intake test
+inputs live and record real breakage in PROMPTS.md, Lighthouse on
+the live URL, send outreach batch 1, record the demo.
