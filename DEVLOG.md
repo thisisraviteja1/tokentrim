@@ -68,3 +68,4 @@ throws away the reason makes the failure undebuggable.
    or Redis would be the next step.
 5. **Prices are a snapshot.** Checked 2026-12-15 (see
    `PRICING_SOURCES.md`); nothing re-checks them automatically.
+6. **Live intake latency varies.** Live intake latency varies (4.8–11.1s observed 21 Dec); past the 15s route limit the app falls back to the manual form with a clear message. Raising the timeout to ~25s is the planned fix post-submission.
