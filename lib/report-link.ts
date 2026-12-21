@@ -4,11 +4,11 @@ import { MODELS, type QualityRequirement, type TaskType } from "./pricing";
 /**
  * Shareable report links.
  *
- * Demo mode (no Supabase configured): the workload itself is encoded into
- * the URL slug (base64url JSON), so the link works with zero backend and
- * contains no email/company data by construction. With Supabase
- * configured, /api/leads stores the report and returns a short id; the
- * report page resolves either form. See ARCHITECTURE.md.
+ * The workload itself is encoded into the URL slug (base64url JSON), so
+ * the link works with zero backend and contains no email/company data by
+ * construction. This is the only link format, with or without Supabase:
+ * /api/leads stores the lead and this slug, but no short-id lookup is
+ * built. See ARCHITECTURE.md, Decisions.
  */
 export function encodeReport(lines: WorkloadLine[]): string {
   const json = JSON.stringify(lines);

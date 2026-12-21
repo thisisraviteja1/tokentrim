@@ -47,8 +47,7 @@ flowchart LR
    no-double-count reasoning documented at the top of that file).
 5. Results render headline numbers, lever chart, per-line breakdown and
    top-3 options. Only then is email asked for. The share link encodes
-   the workload (demo mode) or a stored report id; email/company are
-   never in the public URL, and the OG image is generated from the
+   the workload itself (base64url JSON); email/company are never in it, and the OG image is generated from the
    savings figure.
 
 ## Keeping LLM cost and latency bounded
@@ -86,10 +85,11 @@ flow can be tested end to end before accounts exist.
 3. **Off-peak DeepSeek rates, labelled.** Peak is exactly 2x; using peak
    would flatter every comparison. Same logic for flagging Gemini 3.8
    Flash's introductory rate that doubles on 2027-01-01.
-4. **Share slug encodes the workload in demo mode.** Zero-backend links
-   that cannot leak email/company by construction. Trade-off: long URLs
-   and no revocation; with Supabase configured, stored short ids replace
-   this. The report page resolves either.
+4. **Share slug encodes the workload.** Zero-backend links that cannot
+   leak email/company by construction, and every link is validated
+   before the engine sees it. Trade-off: long URLs and no revocation.
+   Supabase stores each lead with its slug, but short stored ids are not
+   built yet; that is the next step if link length or revocation matters.
 5. **In-memory rate limiting.** Correct for a single serverless region
    at launch scale and zero new infrastructure; it resets on deploy and
    does not share state across regions. The daily cap is the real cost

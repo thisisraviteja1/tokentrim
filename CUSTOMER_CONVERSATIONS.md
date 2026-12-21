@@ -1,49 +1,29 @@
 # Customer conversations
 
-> **Status: not done yet — template + outreach plan only.**
-> The brief requires three real 10–15 minute conversations with people
-> who pay for LLM APIs. Invented interviews are an instant rejection, so
-> nothing below is filled in until the conversations actually happen.
-> Target: all three done by Day 4 (2026-12-18).
+Status at submission (21 Dec 2026): 8 builders reached on LinkedIn on 20 Dec; 2 replied with initial interest; 0 completed conversations by submission time. A conversation counts here only with a real workload/spend shared or a real reaction to a TokenTrim report — by that rule, none had completed yet when I submitted. I am submitting the real count rather than padding it. Names are withheld; people are described by role. Quote permission was requested and is pending, so replies are quoted briefly by role below and can be verified on request.
 
-## Outreach plan (Day 2–3)
+## Outreach log (Sun 20 Dec 2026, LinkedIn unless noted)
+- Afternoon — founder, AI infrastructure startup → replied 5:34 PM (Conversation 1)
+- Afternoon — founder, AI voice-receptionist startup → replied 5:58 PM (Conversation 2)
+- 6 other builders (AI products) messaged the same afternoon — no reply yet
+- Reddit r/LLMDevs post the same day: removed by Reddit's filters, 0 comments.
 
-Who to ask (real people, in order of likelihood to reply):
-1. Founders/devs in my own network building AI features (college senior
-   startups, hackathon teams now shipping products, freelancing clients).
-2. Indie hackers posting about LLM costs on X / Indie Hackers — reply
-   with a free report for their workload, ask for 10 minutes.
-3. r/LLMDevs and provider Discord members who mentioned their bill.
+## Conversation 1 — founder, AI infrastructure startup — 20 Dec (in progress)
+- Their workload + rough monthly spend: not shared yet. They already run a dashboard for their LLM usage.
+- Report result: not run yet — waiting on their model + spend.
+- Reply (5:34 PM): "We already have a dashboard, but your tool could give a deeper view. I am open to exploring it. Could you tell me what exactly it would do?"
+- Follow-up sent 5:40 PM asking for their model, rough monthly spend, permission to quote by role, and a referral. Seen 5:41 PM; reply pending.
+- Most surprising thing so far: a team with an existing dashboard still sees value in a second, pricing-focused view.
+- Product change this suggests: position TokenTrim as the pricing layer next to usage dashboards, not a replacement for them.
+- Permission to quote by role: requested, pending.
 
-Message template (personalise the first line, always):
+## Conversation 2 — founder, AI voice-receptionist startup — 20 Dec (in progress)
+- Their workload + rough monthly spend: not shared yet. They use LLMs in production for a voice receptionist.
+- Reply (5:58 PM): "Happy to take a quick look at TokenTrim — if you want to send me a quick report first, that would be easiest, and then I can give you 10 minutes of honest feedback."
+- Most surprising thing so far: "report first, call second" — the shareable report is the conversation opener, not a meeting invite.
+- Product change this suggests: make the sample report reachable in one click from outreach, so the reaction conversation starts from real numbers.
+- Permission to quote by role: to be requested with the report; pending.
 
-> Hi [name] — I'm building a free tool that shows teams what their LLM
-> workload should cost across providers (downgrades, caching, batch).
-> Could I run your workload through it and get 10 minutes of your
-> reaction? I'll send your savings report either way, no pitch.
-
-Questions to ask every person:
-1. What do you run on LLM APIs, and roughly what does it cost monthly?
-2. How did you pick your current model? When did you last revisit it?
-3. Have you tried caching / batch / a smaller model? What stopped you?
-4. Show the report: what surprises you? What don't you trust?
-5. What would make you act on this — or share it with your team?
-6. Who else should I talk to?
-
-## Conversation 1 — TODO
-- Name/initials, role, company stage, approx monthly LLM spend:
-- 3+ direct quotes:
-- Most surprising thing they said:
-- What it changed in the product:
-
-## Conversation 2 — TODO
-- Name/initials, role, company stage, approx monthly LLM spend:
-- 3+ direct quotes:
-- Most surprising thing they said:
-- What it changed in the product:
-
-## Conversation 3 — TODO
-- Name/initials, role, company stage, approx monthly LLM spend:
-- 3+ direct quotes:
-- Most surprising thing they said:
-- What it changed in the product:
+## Notes from conversations
+- Both replies asked "show me on my numbers" before committing time — the report-first flow matches how builders actually engage.
+- No workload, spend figure or quote in this file is invented. If a reply completes a conversation after submission, I will update this file in the repo.

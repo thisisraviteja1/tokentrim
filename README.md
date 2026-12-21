@@ -1,8 +1,24 @@
 # TokenTrim
 
-**Live URL:** _TODO (Day 2): add Vercel deployment URL here._
-**Demo video:** _TODO (Day 5): add link here._
-**Screenshots:** _TODO (Day 5): add 3+ screenshots of the deployed URL._
+- **Live URL:** https://tokentrim-zeta.vercel.app (no login)
+- **Demo video:** _2-minute walkthrough, recording by Raviteja; link added here once uploaded._
+- **Lighthouse (live URL, 2026-12-21):** Performance 100 · Accessibility
+  100 · Best Practices 100 · SEO 100, on both mobile and desktop presets
+  ([mobile](docs/screenshots/05-lighthouse-mobile.png),
+  [desktop](docs/screenshots/05-lighthouse-desktop.png)).
+- **Engineering notes and known issues:** `DEVLOG.md`
+
+## Screenshots
+
+All taken on the live URL in a fresh, signed-out browser on 2026-12-21.
+
+| Home | Plain-English intake filled the form |
+|---|---|
+| ![Home page](docs/screenshots/01-home.png) | ![Intake form filled by AI, guesses badged](docs/screenshots/02-intake-filled.png) |
+
+| Results | Public share page |
+|---|---|
+| ![Results with lever breakdown](docs/screenshots/03-results.png) | ![Shared report page](docs/screenshots/04-share-page.png) |
 
 TokenTrim is a free LLM cost optimizer for engineers and founders who picked a
 model at launch and never revisited it. Describe your workload — in plain
@@ -16,6 +32,26 @@ public URL with a generated preview image.
 
 Built for the Meterline (fictional company) Web Development Intern
 take-home, Round 1. Deadline: 2026-12-21 23:59 IST.
+
+## Decisions
+
+Five trade-offs; the full reasoning is in `ARCHITECTURE.md`.
+
+1. **Lever order: downgrade → routing → caching → batch → committed
+   capacity.** Each lever prices the bill that remains, so savings sum
+   exactly to the total (asserted in tests). Caching is priced on the
+   recommended model, not the one being replaced.
+2. **Headline savings exclude Meterline's 20%.** It is a commercial
+   offer, not an engineering saving; mixing it in would inflate the
+   number people screenshot and share. It is shown separately.
+3. **Off-peak DeepSeek rates, labelled.** Peak is exactly 2x; using peak
+   would flatter every comparison.
+4. **In-memory per-IP rate limiting plus a hard daily cap.** Zero new
+   infrastructure at launch scale; it resets on deploy and isn't shared
+   across regions, so the daily cap is the real cost guard.
+5. **No cache saving where no cache rate is published** (Llama via
+   Together). An invented discount is exactly the kind of number this
+   tool exists to debunk.
 
 ## Quick start
 
@@ -52,7 +88,7 @@ env vars below, deploy. No build settings need changing.
 | Variable | Required | Purpose |
 |---|---|---|
 | `GEMINI_API_KEY` | For AI intake | Server-only key for plain-English intake |
-| `GEMINI_MODEL` | No | Defaults to `gemini-2.5-flash-lite` |
+| `GEMINI_MODEL` | No | Defaults to `gemini-2.5-flash-lite`; the live deploy sets `gemini-3.5-flash-lite` |
 | `INTAKE_DAILY_CAP` | No | Hard daily cap on intake calls (default 200) |
 | `NEXT_PUBLIC_SUPABASE_URL` | For lead storage | Supabase project URL |
 | `SUPABASE_SERVICE_ROLE_KEY` | For lead storage | Server-only; inserts into `leads` |
