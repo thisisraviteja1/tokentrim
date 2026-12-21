@@ -1,7 +1,7 @@
 # TokenTrim
 
 - **Live URL:** https://tokentrim-zeta.vercel.app (no login)
-- **Demo video:** _2-minute walkthrough, recording by Raviteja; link added here once uploaded._
+- **Demo video:** [2-minute walkthrough on YouTube](https://youtu.be/QPhRaUKI33o) — narration is an AI text-to-speech voice, disclosed on screen.
 - **Lighthouse (live URL, 2026-12-21):** Performance 100 · Accessibility
   100 · Best Practices 100 · SEO 100, on both mobile and desktop presets
   ([mobile](docs/screenshots/05-lighthouse-mobile.png),
