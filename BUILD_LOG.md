@@ -130,3 +130,37 @@ ready.
 **Tomorrow:** Deploy to Vercel with keys, run the six intake test
 inputs live and record real breakage in PROMPTS.md, Lighthouse on
 the live URL, send outreach batch 1, record the demo.
+
+## Day 6 — 2026-12-20
+**Hours worked:** 5
+**Shipped today:** Next.js updated to 15.5.10 for the CVE-2025-66478
+security fix; MIT licence added. TokenTrim deployed live on Vercel
+(https://tokentrim-zeta.vercel.app) and smoke-tested end to end: AI
+intake, cost engine, share links, Supabase lead save. Customer
+outreach: 8 builders messaged on LinkedIn, 2 replied with initial
+interest; an r/LLMDevs post was removed by Reddit's filters with 0
+comments.
+**Learned:** Real user replies move slower than build time — outreach
+belongs on Day 2 of a 6-day build, not Day 6.
+**Stuck on:** No completed customer conversation yet; both replies are
+waiting on a follow-up or a report.
+**Tomorrow:** README (live URL, screenshots), Lighthouse on the live
+URL, finish RETRO and the conversation docs, final checks, submit.
+
+## Day 7 — 2026-12-21
+**Hours worked:** 4
+**Shipped today:** Found that the brief's own intake example returned
+502 on the live site; fixed it by raising the output-token cap from
+1,200 to 4,096 and logging the failure reason (c7c07cf), then verified
+the example live. Docs completed: DEVLOG.md (engineering notes, known
+issues), USER_INTERVIEWS.md, RETRO.md, CUSTOMER_CONVERSATIONS.md
+(8 reached, 2 replied, 0 completed); README with live URL, Decisions
+and screenshots; corrected the share-link docs. Lighthouse on the live
+URL: 100/100/100/100, mobile and desktop. Final verification: tests
+33/33, CI green, live URL and share link open signed-out.
+**Learned:** "Return only JSON" is a request, not a guarantee — parsers
+and validators must survive real model output, and tests written from
+failing inputs are how you find that out.
+**Stuck on:** 0 of 3 customer conversations completed by submission.
+**Tomorrow:** Record the demo and submit; follow up with the two
+founders who replied.
