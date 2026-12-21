@@ -6,7 +6,7 @@ import { INTAKE_SYSTEM_PROMPT, extractJson, parseIntake, toWorkloadLines } from 
  * - max input length 2,000 chars
  * - per-IP rate limit: 10 requests / 10 minutes (in-memory; resets on deploy)
  * - hard daily cap INTAKE_DAILY_CAP (default 200 calls/day). At Gemini
- *   Flash-Lite prices a call costs well under $0.001, so the cap keeps
+ *   Flash-Lite prices a call costs at most ~$0.002, so the cap keeps
  *   worst-case spend far below the brief's $5/day ceiling. When the cap
  *   is hit the endpoint returns 503 and the UI falls back to the manual
  *   form — the calculator never depends on the LLM.
@@ -57,17 +57,29 @@ export async function POST(req: Request) {
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: INTAKE_SYSTEM_PROMPT }] },
           contents: [{ role: "user", parts: [{ text: description }] }],
-          generationConfig: { responseMimeType: "application/json", temperature: 0, maxOutputTokens: 1200 },
+          // 4096, not 1200: Gemini 3.x models spend part of this budget on
+          // thinking tokens, and two-line inputs ("GPT-4-class" + a nightly
+          // job) were cut off mid-JSON. Worst case 4096 x $0.40/1M x 200
+          // calls/day is about $0.33/day, still far under the $5 ceiling.
+          generationConfig: { responseMimeType: "application/json", temperature: 0, maxOutputTokens: 4096 },
         }),
       },
     );
-    if (!res.ok) throw new Error(`Gemini ${res.status}`);
-    const data = (await res.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
-    const text = data.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
+    if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
+    const data = (await res.json()) as {
+      candidates?: { finishReason?: string; content?: { parts?: { text?: string }[] } }[];
+    };
+    const candidate = data.candidates?.[0];
+    const text = candidate?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
     const parsed = parseIntake(extractJson(text));
-    if (!parsed) throw new Error("Schema validation failed");
+    // finishReason tells a truncated reply (MAX_TOKENS) apart from a
+    // complete reply that failed the schema (STOP).
+    if (!parsed) throw new Error(`Schema validation failed (finishReason=${candidate?.finishReason ?? "none"})`);
     return NextResponse.json({ lines: toWorkloadLines(parsed) });
-  } catch {
+  } catch (err) {
+    // Log the reason only, never the user's description, so failures are
+    // diagnosable in Vercel logs. The client still gets a generic message.
+    console.error("intake failed:", err instanceof Error ? err.message : String(err));
     return NextResponse.json({ error: "AI intake failed — manual form still works." }, { status: 502 });
   }
 }

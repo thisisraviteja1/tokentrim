@@ -53,12 +53,12 @@ flowchart LR
 
 ## Keeping LLM cost and latency bounded
 
-- One small model (Gemini Flash-Lite), temperature 0, max 1,200 output
+- One small model (Gemini Flash-Lite), temperature 0, max 4,096 output
   tokens, 15s timeout, JSON response mode.
 - Max input 2,000 characters; per-IP limit 10 calls / 10 minutes;
   hard daily cap `INTAKE_DAILY_CAP` (default 200 calls/day). At
-  Flash-Lite list prices a call costs well under $0.001, so worst-case
-  daily spend is cents, far under the $5/day ceiling. When the cap is
+  Flash-Lite list prices a call costs at most about $0.002 (4,096 output
+  tokens at $0.40/1M), so worst-case daily spend is under $0.50, far under the $5/day ceiling. When the cap is
   hit the endpoint returns 503 and the UI falls back to the manual form.
 - The LLM is used only for extraction. All money maths is deterministic
   code with tests, so latency and cost of the core product are zero.
