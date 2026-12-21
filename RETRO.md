@@ -19,7 +19,7 @@ I built TokenTrim with Muse (an AI coding agent) under my direction: it scaffold
 Customer conversations, honestly: I reached 8 builders on LinkedIn on 20 Dec; 2 replied with initial interest, and by submission time 0 had completed a full conversation. Replies were slower than my 6-day window. I chose to submit the real count rather than pad it — details in CUSTOMER_CONVERSATIONS.md.
 
 ## 5. Self-rating (1–10)
-- **Discipline: 7/10** — Shipped on all 7 days, but Sunday's outreach started late because of my exam; I should have sent messages on Day 3, not Day 6.
+- **Discipline: 7/10** — Shipped on all 7 days, but Sunday's outreach started late because of my exam; I should have sent messages on Day 2, not Day 6.
 - **Code quality: 8/10** — Deterministic engine with 33 tests and schema-validated AI output; the intake parser needed three rounds of hardening before it survived real inputs.
 - **Design sense: 6/10** — Clean and readable, Lighthouse 100s, but visually plain; a stronger visual identity is my next growth area.
 - **Problem-solving: 8/10** — Caught the parser's failures with my own failing tests and fixed them in stages instead of patching symptoms.
